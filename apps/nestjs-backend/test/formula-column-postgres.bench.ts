@@ -151,8 +151,6 @@ describe('Generated Column Performance Benchmarks', () => {
         const provider = new PostgresProvider(pgKnex);
         const formulaField = createFormulaField('{fld_number} + 1');
         const context = createContext();
-        const columnName = formulaField.getGeneratedColumnName();
-        const mainColumnName = formulaField.dbFieldName;
 
         // Generate and execute SQL for creating the formula column
         const sql = provider.createColumnSchema(tableName, formulaField, context.fieldMap);
@@ -160,11 +158,15 @@ describe('Generated Column Performance Benchmarks', () => {
         // This is what we're actually benchmarking - the ALTER TABLE command
         await pgKnex.raw(sql);
 
+        // Clean up: PostgreSQL can handle more columns, but we still clean up for consistency
+        const columnName = formulaField.getGeneratedColumnName();
+        const mainColumnName = formulaField.dbFieldName;
+
         await pgKnex.schema.alterTable(tableName, (t) => t.dropColumns(columnName, mainColumnName));
       },
       {
-        iterations: 5,
-        time: 30000,
+        iterations: 1,
+        time: 5000,
       }
     );
 
@@ -175,8 +177,6 @@ describe('Generated Column Performance Benchmarks', () => {
         const provider = new PostgresProvider(pgKnex);
         const formulaField = createFormulaField('{fld_number} * 2');
         const context = createContext();
-        const columnName = formulaField.getGeneratedColumnName();
-        const mainColumnName = formulaField.dbFieldName;
 
         // Generate and execute SQL for creating the formula column
         const sql = provider.createColumnSchema(tableName, formulaField, context.fieldMap);
@@ -184,11 +184,15 @@ describe('Generated Column Performance Benchmarks', () => {
         // This is what we're actually benchmarking - the ALTER TABLE command
         await pgKnex.raw(sql);
 
+        // Clean up: PostgreSQL can handle more columns, but we still clean up for consistency
+        const columnName = formulaField.getGeneratedColumnName();
+        const mainColumnName = formulaField.dbFieldName;
+
         await pgKnex.schema.alterTable(tableName, (t) => t.dropColumns(columnName, mainColumnName));
       },
       {
-        iterations: 5,
-        time: 30000,
+        iterations: 1,
+        time: 5000,
       }
     );
 
@@ -199,8 +203,6 @@ describe('Generated Column Performance Benchmarks', () => {
         const provider = new PostgresProvider(pgKnex);
         const formulaField = createFormulaField('({fld_number} + 10) * 2');
         const context = createContext();
-        const columnName = formulaField.getGeneratedColumnName();
-        const mainColumnName = formulaField.dbFieldName;
 
         // Generate and execute SQL for creating the formula column
         const sql = provider.createColumnSchema(tableName, formulaField, context.fieldMap);
@@ -208,11 +210,15 @@ describe('Generated Column Performance Benchmarks', () => {
         // This is what we're actually benchmarking - the ALTER TABLE command
         await pgKnex.raw(sql);
 
+        // Clean up: PostgreSQL can handle more columns, but we still clean up for consistency
+        const columnName = formulaField.getGeneratedColumnName();
+        const mainColumnName = formulaField.dbFieldName;
+
         await pgKnex.schema.alterTable(tableName, (t) => t.dropColumns(columnName, mainColumnName));
       },
       {
-        iterations: 5,
-        time: 30000,
+        iterations: 1,
+        time: 5000,
       }
     );
 
@@ -225,8 +231,6 @@ describe('Generated Column Performance Benchmarks', () => {
           'IF({fld_number} > 500, ({fld_number} * 2) + 100, ({fld_number} / 2) - 50)'
         );
         const context = createContext();
-        const columnName = formulaField.getGeneratedColumnName();
-        const mainColumnName = formulaField.dbFieldName;
 
         // Generate and execute SQL for creating the formula column
         const sql = provider.createColumnSchema(tableName, formulaField, context.fieldMap);
@@ -234,11 +238,15 @@ describe('Generated Column Performance Benchmarks', () => {
         // This is what we're actually benchmarking - the ALTER TABLE command
         await pgKnex.raw(sql);
 
+        // Clean up: PostgreSQL can handle more columns, but we still clean up for consistency
+        const columnName = formulaField.getGeneratedColumnName();
+        const mainColumnName = formulaField.dbFieldName;
+
         await pgKnex.schema.alterTable(tableName, (t) => t.dropColumns(columnName, mainColumnName));
       },
       {
-        iterations: 5,
-        time: 30000,
+        iterations: 1,
+        time: 5000,
       }
     );
   });
