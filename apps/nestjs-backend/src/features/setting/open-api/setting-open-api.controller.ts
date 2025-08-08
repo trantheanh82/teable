@@ -6,17 +6,31 @@ import {
   Get,
   Patch,
   Post,
+  Put,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { IPublicSettingVo, ISettingVo, ITestLLMVo, IUploadLogoVo } from '@teable/openapi';
+import type {
+  IPublicSettingVo,
+  ISetMailTransporterVo,
+  ISettingVo,
+  ITestLLMVo,
+  ITestMailTransporterVo,
+  IUploadLogoVo,
+} from '@teable/openapi';
 import {
   IUpdateSettingRo,
   testLLMRoSchema,
   updateSettingRoSchema,
   ITestLLMRo,
+  setMailTransporterRoSchema,
+  ISetMailTransporterRo,
+  testMailTransporterRoSchema,
+  ITestMailTransporterRo,
 } from '@teable/openapi';
+import { EmitControllerEvent } from '../../../event-emitter/decorators/emit-controller-event.decorator';
+import { Events } from '../../../event-emitter/events';
 import { ZodValidationPipe } from '../../../zod.validation.pipe';
 import { Permissions } from '../../auth/decorators/permissions.decorator';
 import { Public } from '../../auth/decorators/public.decorator';
@@ -92,5 +106,27 @@ export class SettingOpenApiController {
     @Body(new ZodValidationPipe(testLLMRoSchema)) testLLMRo: ITestLLMRo
   ): Promise<ITestLLMVo> {
     return await this.settingOpenApiService.testLLM(testLLMRo);
+  }
+
+  @Permissions('instance|update')
+  @Put('set-mail-transporter')
+  @EmitControllerEvent(Events.MAIL_TRANSPORTER_UPDATE)
+  async setMailTransporter(
+    @Body(new ZodValidationPipe(setMailTransporterRoSchema))
+    setMailTransporterRo: ISetMailTransporterRo
+  ): Promise<ISetMailTransporterVo> {
+    await this.settingOpenApiService.setMailTransporter(setMailTransporterRo);
+    return setMailTransporterRo;
+  }
+
+  @Permissions('instance|update')
+  @Post('test-mail-transporter')
+  @EmitControllerEvent(Events.MAIL_TRANSPORTER_TEST)
+  async testMailTransporter(
+    @Body(new ZodValidationPipe(testMailTransporterRoSchema))
+    testMailTransporterRo: ITestMailTransporterRo
+  ): Promise<ITestMailTransporterVo> {
+    await this.settingOpenApiService.testMailTransporter(testMailTransporterRo);
+    return testMailTransporterRo;
   }
 }

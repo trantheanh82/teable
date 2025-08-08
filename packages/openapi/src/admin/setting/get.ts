@@ -2,6 +2,7 @@ import type { RouteConfig } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { axios } from '../../axios';
 import { registerRoute } from '../../utils';
+import { mailTransporterSchema } from './mail/set-transporter';
 import { aiConfigVoSchema } from './update';
 
 export const settingVoSchema = z.object({
@@ -13,6 +14,8 @@ export const settingVoSchema = z.object({
   disallowSpaceInvitation: z.boolean().nullable().optional(),
   enableEmailVerification: z.boolean().nullable().optional(),
   aiConfig: aiConfigVoSchema.nullable().optional(),
+  notifyMailTransporter: mailTransporterSchema.nullable().optional(),
+  automationMailTransporter: mailTransporterSchema.nullable().optional(),
 });
 
 export type ISettingVo = z.infer<typeof settingVoSchema>;

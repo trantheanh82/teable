@@ -1,25 +1,111 @@
+import type { OnModuleInit } from '@nestjs/common';
 import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 import type { ISendMailOptions } from '@nestjs-modules/mailer';
 import { MailerService } from '@nestjs-modules/mailer';
-import { CollaboratorType } from '@teable/openapi';
+import type { IMailTransporter } from '@teable/openapi';
+import { CollaboratorType, MailTransporterType, SettingKey } from '@teable/openapi';
 import { IMailConfig, MailConfig } from '../../configs/mail.config';
+import { Events, MailTransporterTestEvent } from '../../event-emitter/events';
 import { SettingOpenApiService } from '../setting/open-api/setting-open-api.service';
+import { buildEmailFrom } from './mail-helpers';
 
 @Injectable()
-export class MailSenderService {
+export class MailSenderService implements OnModuleInit {
   private logger = new Logger(MailSenderService.name);
-
+  private readonly transporterMap: Record<string, IMailTransporter> = {};
   constructor(
     private readonly mailService: MailerService,
     @MailConfig() private readonly mailConfig: IMailConfig,
     private readonly settingOpenApiService: SettingOpenApiService
-  ) {}
+  ) {
+    const { host, port, secure, auth } = this.mailConfig;
+    const defaultTransport: IMailTransporter = {
+      senderName: this.mailConfig.senderName,
+      sender: this.mailConfig.sender,
+      host,
+      port,
+      secure,
+      auth: {
+        user: auth.user || '',
+        pass: auth.pass || '',
+      },
+    };
+    this.transporterMap = {
+      [MailTransporterType.DEFAULT]: defaultTransport,
+      [MailTransporterType.NOTIFY]: defaultTransport,
+      [MailTransporterType.AUTOMATION]: defaultTransport,
+    };
+  }
+
+  async onModuleInit() {
+    const defaultTransport = this.transporterMap[MailTransporterType.DEFAULT];
+    this.addTransporter(MailTransporterType.NOTIFY, defaultTransport);
+    this.addTransporter(MailTransporterType.AUTOMATION, defaultTransport);
+    await this.syncTransporter();
+  }
+
+  async addTransporter(name: string, config: IMailTransporter) {
+    this.mailService.addTransporter(name, config);
+    this.transporterMap[name] = config;
+  }
+
+  @OnEvent(Events.MAIL_TRANSPORTER_UPDATE)
+  async syncTransporter() {
+    const setting = await this.settingOpenApiService.getSetting([
+      SettingKey.NOTIFY_MAIL_TRANSPORTER,
+      SettingKey.AUTOMATION_MAIL_TRANSPORTER,
+    ]);
+
+    const defaultTransport = this.transporterMap[MailTransporterType.DEFAULT];
+    const settingNotifyTransport = setting[SettingKey.NOTIFY_MAIL_TRANSPORTER];
+    const settingAutomationTransport = setting[SettingKey.AUTOMATION_MAIL_TRANSPORTER];
+
+    const notifyTransport = settingNotifyTransport || defaultTransport;
+    this.addTransporter(MailTransporterType.NOTIFY, notifyTransport);
+
+    const automationTransport = settingAutomationTransport || notifyTransport || defaultTransport;
+    this.addTransporter(MailTransporterType.AUTOMATION, automationTransport);
+  }
+
+  @OnEvent(Events.MAIL_TRANSPORTER_TEST)
+  async testTransporter(event: MailTransporterTestEvent) {
+    const { to, message, transporter } = event.payload;
+    this.addTransporter(MailTransporterType.TEST, transporter);
+    const option = await this.htmlEmailOptions({
+      to,
+      title: 'Teable Mail Test',
+      message,
+      buttonUrl: this.mailConfig.origin,
+      buttonText: 'Teable',
+    });
+    await this.sendMail({
+      transporterName: MailTransporterType.TEST,
+      to,
+      from: buildEmailFrom(transporter.sender, transporter.senderName),
+      ...option,
+    });
+
+    // reset transporter to default
+    this.addTransporter(MailTransporterType.TEST, this.transporterMap[MailTransporterType.DEFAULT]);
+  }
 
   async sendMail(
     mailOptions: ISendMailOptions,
     extra?: { shouldThrow?: boolean }
   ): Promise<boolean> {
-    const sender = this.mailService.sendMail(mailOptions).then(() => true);
+    let from = mailOptions.from;
+    if (!from && mailOptions.transporterName) {
+      const transporter = this.transporterMap[mailOptions.transporterName];
+      from = buildEmailFrom(transporter.sender, transporter.senderName);
+    }
+
+    const sender = this.mailService
+      .sendMail({
+        ...mailOptions,
+        from,
+      })
+      .then(() => true);
     if (extra?.shouldThrow) {
       return sender;
     }

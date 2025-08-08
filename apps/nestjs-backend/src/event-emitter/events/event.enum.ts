@@ -78,4 +78,7 @@ export enum Events {
   AUDIT_LOG_SAVED = 'audit-log.saved',
 
   IMPORT_TABLE_COMPLETE = 'import.table.complete',
+
+  MAIL_TRANSPORTER_UPDATE = 'mail.transporter.update',
+  MAIL_TRANSPORTER_TEST = 'mail.transporter.test',
 }

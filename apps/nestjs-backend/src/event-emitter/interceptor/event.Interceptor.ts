@@ -9,7 +9,13 @@ import { match, P } from 'ts-pattern';
 import { EMIT_EVENT_NAME } from '../decorators/emit-controller-event.decorator';
 import { EventEmitterService } from '../event-emitter.service';
 import type { IEventContext } from '../events';
-import { Events, BaseEventFactory, SpaceEventFactory, ButtonEventFactory } from '../events';
+import {
+  Events,
+  BaseEventFactory,
+  SpaceEventFactory,
+  MailEventFactory,
+  ButtonEventFactory,
+} from '../events';
 
 @Injectable()
 export class EventMiddleware implements NestInterceptor {
@@ -69,6 +75,9 @@ export class EventMiddleware implements NestInterceptor {
       .with(P.union(Events.SPACE_CREATE, Events.SPACE_DELETE, Events.SPACE_UPDATE), () =>
         SpaceEventFactory.create(eventName, { space: resolveData, ...reqParams }, eventContext)
       )
+      .with(P.union(Events.MAIL_TRANSPORTER_UPDATE, Events.MAIL_TRANSPORTER_TEST), () => {
+        return MailEventFactory.create(eventName, { ...resolveData }, eventContext);
+      })
       .with(P.union(Events.TABLE_BUTTON_CLICK), () =>
         ButtonEventFactory.create(eventName, { ...resolveData }, eventContext)
       )
