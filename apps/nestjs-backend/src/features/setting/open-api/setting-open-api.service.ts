@@ -119,13 +119,13 @@ export class SettingOpenApiService {
 
   async setMailTransporter(setMailTransporterRo: ISetMailTransporterRo) {
     const { name, transporter } = setMailTransporterRo;
-    verifyTransporter(transporter);
+    await verifyTransporter(transporter);
     await this.settingService.updateSetting({
       [name]: transporter,
     });
   }
 
   async testMailTransporter(testMailTransporterRo: ITestMailTransporterRo) {
-    verifyTransporter(testMailTransporterRo.transporter);
+    await verifyTransporter(testMailTransporterRo.transporter);
   }
 }
