@@ -1,12 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { IUpdateSettingRo, ISettingVo } from '@teable/openapi';
-import { BillingProductLevel, getInstanceUsage, getSetting, updateSetting } from '@teable/openapi';
+import {
+  BillingProductLevel,
+  getInstanceUsage,
+  getSetting,
+  SettingKey,
+  updateSetting,
+} from '@teable/openapi';
 import { Label, Switch } from '@teable/ui-lib/shadcn';
 import { useTranslation } from 'next-i18next';
 import { useIsEE } from '@/features/app/hooks/useIsEE';
 import { CopyInstance } from './components';
 import { AIConfigForm } from './components/ai-config/AiForm';
 import { Branding } from './components/Branding';
+import { EmailConfig } from './components/email/EmailConfig';
 
 export interface ISettingPageProps {
   settingServerData?: ISettingVo;
@@ -128,6 +135,37 @@ export const SettingPage = (props: ISettingPageProps) => {
           aiConfig={setting.aiConfig}
           setAiConfig={(value) => onValueChange('aiConfig', value)}
         />
+      </div>
+
+      <div className="border-b py-4">
+        <h2 className="mb-4 text-lg font-medium">邮件配置</h2>
+        <div className="flex w-full flex-col space-y-4">
+          <div className="flex items-center justify-between space-x-2 rounded-lg border p-4 shadow-sm">
+            <div className="space-y-1">
+              <Label>{'通知邮箱'}</Label>
+              <div className="text-[13px] text-gray-500">
+                请配置通知邮箱，以便系统能够正常发送通知邮件。
+              </div>
+            </div>
+            <EmailConfig
+              name={SettingKey.NOTIFY_MAIL_TRANSPORTER}
+              emailConfig={setting.notifyMailTransporter}
+            />
+          </div>
+
+          <div className="flex items-center justify-between space-x-2 rounded-lg border p-4 shadow-sm">
+            <div className="space-y-1">
+              <Label>{'自动化邮箱'}</Label>
+              <div className="text-[13px] text-gray-500">
+                请配置自动化邮箱，以便系统能够正常发送自动化邮件。
+              </div>
+            </div>
+            <EmailConfig
+              name={SettingKey.AUTOMATION_MAIL_TRANSPORTER}
+              emailConfig={setting.automationMailTransporter}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Branding Settings Section */}

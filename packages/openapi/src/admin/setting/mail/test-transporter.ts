@@ -8,7 +8,7 @@ export const TEST_MAIL_TRANSPORTER = '/admin/setting/test-mail-transporter';
 
 export const testMailTransporterRoSchema = z.object({
   to: z.string().email(),
-  message: z.string().optional().default('Test'),
+  message: z.string().optional(),
   transporter: mailTransporterSchema,
 });
 

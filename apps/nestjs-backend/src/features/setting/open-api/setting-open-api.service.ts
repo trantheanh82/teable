@@ -1,5 +1,5 @@
 import { join } from 'path';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@teable/db-main-prisma';
 import type {
   IMailTransporter,
@@ -117,19 +117,15 @@ export class SettingOpenApiService {
     }
   }
 
-  async verifyMailTransporter(mailTransporter: IMailTransporter) {
-    await verifyTransporter(mailTransporter);
-  }
-
   async setMailTransporter(setMailTransporterRo: ISetMailTransporterRo) {
     const { name, transporter } = setMailTransporterRo;
-    await this.verifyMailTransporter(transporter);
+    verifyTransporter(transporter);
     await this.settingService.updateSetting({
       [name]: transporter,
     });
   }
 
   async testMailTransporter(testMailTransporterRo: ITestMailTransporterRo) {
-    await this.verifyMailTransporter(testMailTransporterRo.transporter);
+    verifyTransporter(testMailTransporterRo.transporter);
   }
 }

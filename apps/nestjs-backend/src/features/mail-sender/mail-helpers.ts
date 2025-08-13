@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { createTransport } from 'nodemailer';
 import type * as smtpTransport from 'nodemailer/lib/smtp-transport';
@@ -14,9 +15,14 @@ export const helpers = (config: ConfigService) => {
   };
 };
 
-export const verifyTransporter = async (config: string | smtpTransport | smtpTransport.Options) => {
+export const verifyTransporter = (config: string | smtpTransport | smtpTransport.Options) => {
   const transporter = createTransport(config);
-  return await transporter.verify();
+  transporter.verify((err) => {
+    console.log('verifyTransporter err', err);
+    if (err) {
+      throw new BadRequestException(`Invalid mail transporter: ${err instanceof Error}`);
+    }
+  });
 };
 
 export const buildEmailFrom = (sender: string, senderName?: string) => {

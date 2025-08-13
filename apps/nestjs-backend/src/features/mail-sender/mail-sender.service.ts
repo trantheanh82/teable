@@ -19,10 +19,10 @@ export class MailSenderService implements OnModuleInit {
     @MailConfig() private readonly mailConfig: IMailConfig,
     private readonly settingOpenApiService: SettingOpenApiService
   ) {
-    const { host, port, secure, auth } = this.mailConfig;
+    const { host, port, secure, auth, sender, senderName } = this.mailConfig;
     const defaultTransport: IMailTransporter = {
-      senderName: this.mailConfig.senderName,
-      sender: this.mailConfig.sender,
+      senderName,
+      sender,
       host,
       port,
       secure,
@@ -74,8 +74,8 @@ export class MailSenderService implements OnModuleInit {
     this.addTransporter(MailTransporterType.TEST, transporter);
     const option = await this.htmlEmailOptions({
       to,
-      title: 'Teable Mail Test',
-      message,
+      title: '',
+      message: message || 'This is a test email from Teable',
       buttonUrl: this.mailConfig.origin,
       buttonText: 'Teable',
     });
